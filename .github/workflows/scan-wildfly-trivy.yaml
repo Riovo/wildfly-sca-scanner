@@ -82,6 +82,14 @@ jobs:
           severity: 'CRITICAL,HIGH,MEDIUM'
           trivyignores: 'suppressions/.trivyignore-resolved.yaml'
 
+      - name: Tag SARIF with WildFly version
+        if: ${{ !cancelled() && steps.trivy-sarif.outcome == 'success' && (!contains(matrix.version, 'maintenance') || vars.MAINTENANCE_CI != 'OFF') }}
+        run: |
+          jq --arg version "${{ matrix.version }}" \
+            '.runs[].tool.driver.name = "Trivy (" + $version + ")"' \
+            trivy-results.sarif > trivy-results-tagged.sarif
+          mv trivy-results-tagged.sarif trivy-results.sarif
+
       - name: Upload SARIF to Code Scanning
         if: ${{ !cancelled() && steps.trivy-sarif.outcome == 'success' && (!contains(matrix.version, 'maintenance') || vars.MAINTENANCE_CI != 'OFF') }}
         uses: github/codeql-action/upload-sarif@4bfa242aa49c5f7c6770b98670d354a7dfac05f8  # v3
