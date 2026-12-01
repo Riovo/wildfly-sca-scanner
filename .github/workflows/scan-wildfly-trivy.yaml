@@ -36,7 +36,7 @@ jobs:
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830  # v4
         with:
           path: ~/.cache/trivy
-          key: trivy-db-${{ strategy.job-index }}
+          key: trivy-db-${{ github.run_id }}
           restore-keys: trivy-db-
 
       - name: Preliminary Trivy Scan (discover packages)
@@ -80,6 +80,7 @@ jobs:
           format: 'sarif'
           output: 'trivy-results.sarif'
           severity: 'CRITICAL,HIGH,MEDIUM'
+          limit-severities-for-sarif: true
           trivyignores: 'suppressions/.trivyignore-resolved.yaml'
 
       - name: Upload SARIF to Code Scanning
