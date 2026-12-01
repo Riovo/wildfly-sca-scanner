@@ -43,7 +43,7 @@ public final class TrivyConverter {
         int skippedCpe = 0;
         int skippedFilepath = 0;
         int skippedComplex = 0;
-        int globalSuppress = 0;
+        int skippedWildcard = 0;
         List<Map<String, Object>> entries = new ArrayList<>();
 
         for (Suppression s : suppressions) {
@@ -81,16 +81,17 @@ public final class TrivyConverter {
                 continue;
             }
 
+            if (!result.isExact) {
+                skippedWildcard++;
+                System.err.println("  INFO: Skipping " + s.getId() +
+                        " — wildcard pattern requires scan-time resolution: " + s.getPackageUrl());
+                continue;
+            }
+
             for (String cve : allCveIds) {
                 Map<String, Object> entry = new LinkedHashMap<>();
                 entry.put("id", cve);
-
-                if (result.isExact) {
-                    entry.put("purls", List.of(result.purl));
-                } else {
-                    globalSuppress++;
-                    entry.put("statement", "Triaged globally (original pattern: " + s.getPackageUrl() + ")");
-                }
+                entry.put("purls", List.of(result.purl));
 
                 if (s.getUntil() != null) {
                     LocalDate ld = PurlUtils.parseUntilDate(s.getUntil(), s.getId());
@@ -99,17 +100,15 @@ public final class TrivyConverter {
                     entry.put("expired_at", Date.from(ld.atStartOfDay(ZoneId.of("UTC")).toInstant()));
                 }
 
-                if (!entry.containsKey("statement")) {
-                    List<String> parts = new ArrayList<>();
-                    if (s.getNotes() != null && !s.getNotes().isBlank()) {
-                        parts.add(s.getNotes().strip().split("\n")[0].strip());
-                    }
-                    if (s.getReferences() != null && !s.getReferences().isEmpty()) {
-                        parts.add(s.getReferences().get(0));
-                    }
-                    if (!parts.isEmpty()) {
-                        entry.put("statement", String.join(" | ", parts));
-                    }
+                List<String> parts = new ArrayList<>();
+                if (s.getNotes() != null && !s.getNotes().isBlank()) {
+                    parts.add(s.getNotes().strip().split("\n")[0].strip());
+                }
+                if (s.getReferences() != null && !s.getReferences().isEmpty()) {
+                    parts.add(s.getReferences().get(0));
+                }
+                if (!parts.isEmpty()) {
+                    entry.put("statement", String.join(" | ", parts));
                 }
 
                 entries.add(entry);
@@ -122,10 +121,10 @@ public final class TrivyConverter {
         writeOutput(outputPath, trivyData);
 
         System.out.println("Converted " + entries.size() + " CVE suppressions to Trivy format");
-        if (globalSuppress > 0) {
-            System.out.println("  " + globalSuppress + " entries are global (wildcard pattern, no PURL filter)");
-        }
         System.out.println("Skipped " + skippedCpe + " CPE-only corrections (not applicable to Trivy)");
+        if (skippedWildcard > 0) {
+            System.out.println("Skipped " + skippedWildcard + " wildcard patterns (require scan-time resolution)");
+        }
         if (skippedFilepath > 0) {
             System.out.println("Skipped " + skippedFilepath + " filePath-only suppressions (no safe Trivy equivalent)");
         }
@@ -187,8 +186,8 @@ public final class TrivyConverter {
         opts.setWidth(120);
 
         try (BufferedWriter writer = Files.newBufferedWriter(path, StandardCharsets.UTF_8)) {
-            writer.write("# WARNING: Some entries lack purls (global CVE suppressions from wildcard patterns).\n");
-            writer.write("# The scan workflow generates a resolved version with exact PURLs — do not use this file directly.\n\n");
+            writer.write("# Generated from canonical suppressions.yaml — only exact-match entries included.\n");
+            writer.write("# Wildcard patterns require scan-time resolution (see the 'resolve' command).\n\n");
             new Yaml(new DateOnlyRepresenter(opts), opts).dump(data, writer);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
