@@ -49,23 +49,22 @@ jobs:
           output: 'trivy-preliminary.json'
           severity: 'CRITICAL,HIGH,MEDIUM,LOW'
 
-      - name: Setup Java
+      - name: Setup JBang
         if: ${{ !contains(matrix.version, 'maintenance') || vars.MAINTENANCE_CI != 'OFF' }}
-        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3  # v4
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-          cache: 'maven'
-          cache-dependency-path: 'suppressions-tool/pom.xml'
+        uses: jbangdev/setup-jbang@2b1b465a7b75f4222b81426f23a01e013aa7b95c  # v0.1.1
 
-      - name: Build suppressions tool
+      - name: Cache JBang
         if: ${{ !contains(matrix.version, 'maintenance') || vars.MAINTENANCE_CI != 'OFF' }}
-        run: mvn -f suppressions-tool/pom.xml package -q -DskipTests
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830  # v4
+        with:
+          path: ~/.jbang
+          key: jbang-${{ hashFiles('suppressions-tool/SuppressionsTool.java') }}
+          restore-keys: jbang-
 
       - name: Resolve wildcard suppressions
         if: ${{ !contains(matrix.version, 'maintenance') || vars.MAINTENANCE_CI != 'OFF' }}
         run: |
-          java -jar suppressions-tool/target/suppressions-tool-1.0.0-SNAPSHOT.jar resolve \
+          jbang suppressions-tool/SuppressionsTool.java resolve \
             suppressions/suppressions.yaml \
             trivy-preliminary.json \
             suppressions/.trivyignore-resolved.yaml
