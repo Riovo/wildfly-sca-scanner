@@ -85,10 +85,11 @@ jobs:
       - name: Tag SARIF with WildFly version
         if: ${{ !cancelled() && steps.trivy-sarif.outcome == 'success' && (!contains(matrix.version, 'maintenance') || vars.MAINTENANCE_CI != 'OFF') }}
         run: |
-          jq --arg version "${{ matrix.version }}" \
+          if jq --arg version "${{ matrix.version }}" \
             '.runs[].tool.driver.name = "Trivy (" + $version + ")"' \
-            trivy-results.sarif > trivy-results-tagged.sarif
-          mv trivy-results-tagged.sarif trivy-results.sarif
+            trivy-results.sarif > trivy-results-tagged.sarif; then
+            mv trivy-results-tagged.sarif trivy-results.sarif
+          fi
 
       - name: Upload SARIF to Code Scanning
         if: ${{ !cancelled() && steps.trivy-sarif.outcome == 'success' && (!contains(matrix.version, 'maintenance') || vars.MAINTENANCE_CI != 'OFF') }}
