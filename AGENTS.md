@@ -54,6 +54,10 @@ java -jar target/suppressions-tool-1.0.0-SNAPSHOT.jar check-drift <xml> <yaml>
 java -jar target/suppressions-tool-1.0.0-SNAPSHOT.jar migrate <xml> <output-yaml>
 ```
 
+When adding a new Java source file, also add a `//SOURCES` entry in `suppressions-tool/SuppressionsTool.java` — the JBang entry point does not support globs, so each source file must be listed explicitly.
+
+When adding a new Java source file, also add a `//SOURCES` entry in `suppressions-tool/SuppressionsTool.java` — the JBang entry point used by CI workflows requires an explicit listing of all source files.
+
 ## Working on Versions
 
 When updating scanned WildFly versions, edit the `matrix.version` arrays in the relevant provisioning workflow files and `scan-wildfly.yaml`. See the "Adding or Removing WildFly Versions" section in the README for the full procedure and naming conventions.
