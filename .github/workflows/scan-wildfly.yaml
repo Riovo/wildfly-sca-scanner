@@ -57,6 +57,26 @@ jobs:
           key: owasp-database-${{ github.run_id }}-${{ github.run_attempt }}-${{ strategy.job-index}}
           restore-keys: owasp-database-
 
+      - name: Setup JBang
+        if: ${{ !contains(matrix.version, 'maintenance') || vars.MAINTENANCE_CI != 'OFF' }}
+        uses: jbangdev/setup-jbang@2b1b465a7b75f4222b81426f23a01e013aa7b95c  # v0.1.1
+
+      - name: Cache JBang
+        if: ${{ !contains(matrix.version, 'maintenance') || vars.MAINTENANCE_CI != 'OFF' }}
+        uses: actions/cache@v4
+        with:
+          path: ~/.jbang
+          key: jbang-${{ hashFiles('suppressions-tool/SuppressionsTool.java') }}
+          restore-keys: jbang-
+
+      - name: Validate canonical suppressions
+        if: ${{ !contains(matrix.version, 'maintenance') || vars.MAINTENANCE_CI != 'OFF' }}
+        run: jbang suppressions-tool/SuppressionsTool.java validate suppressions/suppressions.yaml
+
+      - name: Generate OWASP DC suppressions from canonical YAML
+        if: ${{ !contains(matrix.version, 'maintenance') || vars.MAINTENANCE_CI != 'OFF' }}
+        run: jbang suppressions-tool/SuppressionsTool.java convert-owaspdc suppressions/suppressions.yaml owasp-suppressions-generated.xml
+
       # Populate a properties file with secrets
       - name: Populate Dependency Check Properties
         if: ${{ !contains(matrix.version, 'maintenance') || vars.MAINTENANCE_CI != 'OFF' }}
@@ -77,7 +97,7 @@ jobs:
           if [ "${{ vars.SONATYPE_OSS_INDEX }}" != "OFF" ]; then
             OSS_ARGS="--ossIndexUsername=${{ secrets.OSS_INDEX_USERNAME }}"
           fi
-          ./dependency-check/bin/dependency-check.sh --project="WildFly ${{ matrix.version}}" --scan="wildfly" --noupdate --suppression=owasp-suppressions/owasp-suppressions.xml --data=owasp-database --format=HTML --format=JSON --nvdApiKey=${{ secrets.NVD_API_KEY }} $OSS_ARGS --propertyfile=dependency-check.properties --log=dependency-check.log
+          ./dependency-check/bin/dependency-check.sh --project="WildFly ${{ matrix.version}}" --scan="wildfly" --noupdate --suppression=owasp-suppressions-generated.xml --data=owasp-database --format=HTML --format=JSON --nvdApiKey=${{ secrets.NVD_API_KEY }} $OSS_ARGS --propertyfile=dependency-check.properties --log=dependency-check.log
 
       # Upload the log files
       - name: Upload Scan Results
