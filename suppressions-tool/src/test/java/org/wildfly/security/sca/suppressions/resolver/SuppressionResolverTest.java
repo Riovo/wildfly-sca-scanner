@@ -114,6 +114,34 @@ class SuppressionResolverTest {
     }
 
     @Nested
+    class IsVersionConstrained {
+        @Test
+        void testCatchAllIsNotConstrained() {
+            assertThat(SuppressionResolver.isVersionConstrained("^pkg:maven/org\\.example/lib@.*$")).isFalse();
+        }
+
+        @Test
+        void testCatchAllNoDollarIsNotConstrained() {
+            assertThat(SuppressionResolver.isVersionConstrained("^pkg:maven/org\\.example/lib@.*")).isFalse();
+        }
+
+        @Test
+        void testVersionPrefixIsConstrained() {
+            assertThat(SuppressionResolver.isVersionConstrained("^pkg:maven/org\\.example/lib@4\\..*$")).isTrue();
+        }
+
+        @Test
+        void testExactVersionIsConstrained() {
+            assertThat(SuppressionResolver.isVersionConstrained("^pkg:maven/org\\.example/lib@6\\.10\\.1.*$")).isTrue();
+        }
+
+        @Test
+        void testNoAtSignIsNotConstrained() {
+            assertThat(SuppressionResolver.isVersionConstrained("^pkg:maven/org\\.example/lib$")).isFalse();
+        }
+    }
+
+    @Nested
     class ResolvePattern {
         @Test
         void testWildcardArtifact() {
@@ -153,12 +181,22 @@ class SuppressionResolverTest {
         }
 
         @Test
-        void testVersionSpecific() {
+        void testVersionConstrainedPreservesVersion() {
             Set<String> purls = Set.of(
                     "pkg:maven/org.example/lib@4.1.0",
                     "pkg:maven/org.example/lib@5.0.0");
             List<String> matched = SuppressionResolver.resolvePattern(
                     "^pkg:maven/org\\.example/lib@4\\..*$", purls);
+            assertThat(matched).containsExactly("pkg:maven/org.example/lib@4.1.0");
+        }
+
+        @Test
+        void testUnconstrainedPatternStripsVersion() {
+            Set<String> purls = Set.of(
+                    "pkg:maven/org.example/lib@4.1.0",
+                    "pkg:maven/org.example/lib@5.0.0");
+            List<String> matched = SuppressionResolver.resolvePattern(
+                    "^pkg:maven/org\\.example/lib@.*$", purls);
             assertThat(matched).containsExactly("pkg:maven/org.example/lib");
         }
 
@@ -317,6 +355,27 @@ class SuppressionResolverTest {
                     """, trivyJson("pkg:maven/com.example/lib@1.0"));
             assertThat(entries).hasSize(1);
             assertThat(entries.get(0).get("expired_at")).isInstanceOf(Date.class);
+        }
+
+        @Test
+        @SuppressWarnings("unchecked")
+        void testVersionConstrainedResolution() throws IOException {
+            List<Map<String, Object>> entries = resolveAndRead("""
+                    suppressions:
+                      - id: version-constrained
+                        type: cve-triage
+                        notes: Test
+                        match:
+                          package-url: '^pkg:maven/org\\.example/lib@4\\..*$'
+                        suppress:
+                          cves:
+                            - CVE-2024-00001
+                    """, trivyJson(
+                    "pkg:maven/org.example/lib@4.1.0",
+                    "pkg:maven/org.example/lib@5.0.0"));
+            assertThat(entries).hasSize(1);
+            List<String> purls = (List<String>) entries.get(0).get("purls");
+            assertThat(purls).containsExactly("pkg:maven/org.example/lib@4.1.0");
         }
 
         @Test
