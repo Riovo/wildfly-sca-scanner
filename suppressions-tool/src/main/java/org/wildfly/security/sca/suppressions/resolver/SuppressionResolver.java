@@ -171,6 +171,13 @@ public final class SuppressionResolver {
         return purls;
     }
 
+    static boolean isVersionConstrained(String pattern) {
+        int atIdx = pattern.indexOf('@');
+        if (atIdx == -1) return false;
+        String versionPart = pattern.substring(atIdx + 1);
+        return !versionPart.matches("^\\.\\*\\$?$");
+    }
+
     static List<String> resolvePattern(String pattern, Set<String> discoveredPurls) {
         Pattern compiled;
         try {
@@ -179,10 +186,11 @@ public final class SuppressionResolver {
             return List.of();
         }
 
+        boolean versionConstrained = isVersionConstrained(pattern);
         Set<String> matched = new TreeSet<>();
         for (String purl : discoveredPurls) {
             if (compiled.matcher(purl).matches()) {
-                matched.add(stripVersion(purl));
+                matched.add(versionConstrained ? purl : stripVersion(purl));
             }
         }
         return new ArrayList<>(matched);
