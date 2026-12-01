@@ -91,7 +91,7 @@ jobs:
           category: 'trivy-${{ matrix.version }}'
 
       - name: Run Trivy Scan (JSON)
-        if: ${{ !cancelled() && (!contains(matrix.version, 'maintenance') || vars.MAINTENANCE_CI != 'OFF') }}
+        if: ${{ !cancelled() && steps.wildfly-cache.outcome == 'success' && (!contains(matrix.version, 'maintenance') || vars.MAINTENANCE_CI != 'OFF') }}
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
         with:
           scan-type: 'rootfs'
