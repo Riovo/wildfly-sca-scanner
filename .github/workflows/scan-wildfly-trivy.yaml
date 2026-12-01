@@ -13,6 +13,7 @@ jobs:
       contents: read
       security-events: write
     strategy:
+      fail-fast: false
       max-parallel: 1
       matrix:
         version: [41.0.1.Final, 41.0.1.Final-EE10, 41.0.1.Final-Preview,
@@ -90,7 +91,7 @@ jobs:
           category: 'trivy-${{ matrix.version }}'
 
       - name: Run Trivy Scan (JSON)
-        if: ${{ !contains(matrix.version, 'maintenance') || vars.MAINTENANCE_CI != 'OFF' }}
+        if: ${{ !cancelled() && (!contains(matrix.version, 'maintenance') || vars.MAINTENANCE_CI != 'OFF') }}
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
         with:
           scan-type: 'rootfs'
@@ -101,13 +102,23 @@ jobs:
           trivyignores: 'suppressions/.trivyignore-resolved.yaml'
 
       - name: Upload Scan Results
-        if: ${{ success() && (!contains(matrix.version, 'maintenance') || vars.MAINTENANCE_CI != 'OFF') }}
+        if: ${{ !cancelled() && (!contains(matrix.version, 'maintenance') || vars.MAINTENANCE_CI != 'OFF') }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         with:
           name: trivy-scan-results-${{ matrix.version }}
           path: |
             trivy-results.sarif
             trivy-results.json
+
+      - name: Upload Diagnostic Artifacts
+        if: ${{ failure() && (!contains(matrix.version, 'maintenance') || vars.MAINTENANCE_CI != 'OFF') }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        with:
+          name: trivy-diagnostics-${{ matrix.version }}
+          path: |
+            trivy-preliminary.json
+            suppressions/.trivyignore-resolved.yaml
+          if-no-files-found: ignore
 
       - name: Upload Log File
         if: ${{ failure() && (!contains(matrix.version, 'maintenance') || vars.MAINTENANCE_CI != 'OFF') }}
