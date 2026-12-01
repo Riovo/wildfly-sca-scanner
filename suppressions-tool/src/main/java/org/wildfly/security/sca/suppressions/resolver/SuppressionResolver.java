@@ -171,6 +171,7 @@ public final class SuppressionResolver {
         return purls;
     }
 
+    // Version-constrained: the part after @ restricts beyond catch-all .* (e.g. @4\..*$)
     static boolean isVersionConstrained(String pattern) {
         int atIdx = pattern.indexOf('@');
         if (atIdx == -1) return false;
