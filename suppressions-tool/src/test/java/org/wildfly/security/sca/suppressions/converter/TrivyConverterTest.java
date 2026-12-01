@@ -162,7 +162,7 @@ class TrivyConverterTest {
     }
 
     @Test
-    void testWildcardBecomesGlobal() throws IOException {
+    void testWildcardSkipped() throws IOException {
         List<Map<String, Object>> entries = convertAndRead("""
                 suppressions:
                   - id: wildcard
@@ -174,9 +174,33 @@ class TrivyConverterTest {
                       cves:
                         - CVE-2024-00001
                 """);
+        assertThat(entries).isEmpty();
+    }
+
+    @Test
+    void testWildcardDoesNotSuppressUnrelatedPackages() throws IOException {
+        List<Map<String, Object>> entries = convertAndRead("""
+                suppressions:
+                  - id: wildcard-group
+                    type: cve-triage
+                    notes: Wildcard should be skipped
+                    match:
+                      package-url: '^pkg:maven/org\\.wildfly\\.core/.*@.*$'
+                    suppress:
+                      cves:
+                        - CVE-2024-00001
+                  - id: exact-match
+                    type: cve-triage
+                    notes: Exact match should be kept
+                    match:
+                      package-url: '^pkg:maven/com\\.example/lib@.*$'
+                    suppress:
+                      cves:
+                        - CVE-2024-00002
+                """);
         assertThat(entries).hasSize(1);
-        assertThat(entries.get(0)).doesNotContainKey("purls");
-        assertThat((String) entries.get(0).get("statement")).contains("pattern");
+        assertThat(entries.get(0).get("id")).isEqualTo("CVE-2024-00002");
+        assertThat(entries.get(0)).containsKey("purls");
     }
 
     @Test

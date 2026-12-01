@@ -1,10 +1,7 @@
-# WARNING: Some entries lack purls (global CVE suppressions from wildcard patterns).
-# The scan workflow generates a resolved version with exact PURLs — do not use this file directly.
+# Generated from canonical suppressions.yaml — only exact-match entries included.
+# Wildcard patterns require scan-time resolution (see the 'resolve' command).
 
 vulnerabilities:
-- id: CVE-2010-1151
-  statement: 'Triaged globally (original pattern: ^pkg:maven/org\.apache\.directory\.server/apacheds\-.*@.*$)'
-  expired_at: 2027-10-30
 - id: CVE-2021-41973
   purls:
   - pkg:maven/org.apache.mina/mina-core
@@ -148,31 +145,6 @@ vulnerabilities:
   - pkg:maven/org.jboss.hal/hal-console
   expired_at: 2027-10-30
   statement: 'file name: hal-console-3.7.12.Final-resources.jar'
-- id: CVE-2025-4949
-  statement: 'Triaged globally (original pattern: ^pkg:maven/org\.eclipse\.jgit/org\.eclipse\.jgit.*@6\.10\.1.*$)'
-- id: CVE-2022-0866
-  statement: 'Triaged globally (original pattern: ^pkg:maven/org\.wildfly/.*@.*$)'
-- id: CVE-2024-52979
-  statement: 'Triaged globally (original pattern: ^pkg:maven/org\.elasticsearch\.client/elasticsearch-rest-client.*@.*$)'
-  expired_at: 2027-01-23
-- id: CVE-2025-37731
-  statement: 'Triaged globally (original pattern: ^pkg:maven/org\.elasticsearch\.client/elasticsearch-rest-client.*@.*$)'
-  expired_at: 2027-01-23
-- id: CVE-2025-68384
-  statement: 'Triaged globally (original pattern: ^pkg:maven/org\.elasticsearch\.client/elasticsearch-rest-client.*@.*$)'
-  expired_at: 2027-01-23
-- id: CVE-2025-37727
-  statement: 'Triaged globally (original pattern: ^pkg:maven/org\.elasticsearch\.client/elasticsearch-rest-client.*@.*$)'
-  expired_at: 2027-01-23
-- id: CVE-2025-68390
-  statement: 'Triaged globally (original pattern: ^pkg:maven/org\.elasticsearch\.client/elasticsearch-rest-client.*@.*$)'
-  expired_at: 2027-01-23
-- id: CVE-2026-56148
-  statement: 'Triaged globally (original pattern: ^pkg:maven/org\.elasticsearch\.client/elasticsearch-rest-client.*@.*$)'
-  expired_at: 2027-01-23
-- id: CVE-2026-56149
-  statement: 'Triaged globally (original pattern: ^pkg:maven/org\.elasticsearch\.client/elasticsearch-rest-client.*@.*$)'
-  expired_at: 2027-01-23
 - id: CVE-2025-7962
   purls:
   - pkg:maven/org.eclipse.angus/angus-activation
@@ -183,8 +155,6 @@ vulnerabilities:
   purls:
   - pkg:maven/org.apache.logging.log4j/log4j-api
   statement: 'file name: log4j-api-2.23.1.jar | https://github.com/darranl/aphrodite/issues/30'
-- id: CVE-2025-23368
-  statement: 'Triaged globally (original pattern: ^pkg:maven/org\.wildfly\.core/.*@.*$)'
 - id: CVE-2026-34478
   purls:
   - pkg:maven/org.apache.logging.log4j/log4j-api
@@ -210,15 +180,6 @@ vulnerabilities:
   - pkg:maven/org.apache.logging.log4j/log4j-api
   expired_at: 2027-05-20
   statement: 'file name: log4j-api-2.23.1.jar | https://github.com/wildfly-security/wildfly-sca-scanner/issues/63'
-- id: CVE-2024-9329
-  statement: 'Triaged globally (original pattern: ^pkg:maven/com\.sun\.xml\.bind\.external/(relaxng-datatype|rngom)@.*$)'
-  expired_at: 2027-06-08
-- id: CVE-2026-2586
-  statement: 'Triaged globally (original pattern: ^pkg:maven/com\.sun\.xml\.bind\.external/(relaxng-datatype|rngom)@.*$)'
-  expired_at: 2027-06-08
-- id: CVE-2026-2587
-  statement: 'Triaged globally (original pattern: ^pkg:maven/com\.sun\.xml\.bind\.external/(relaxng-datatype|rngom)@.*$)'
-  expired_at: 2027-06-08
 - id: CVE-2017-12174
   purls:
   - pkg:maven/org.apache.activemq/activemq-artemis-native
@@ -264,12 +225,6 @@ vulnerabilities:
   - pkg:maven/org.apache.activemq/activemq-artemis-native
   expired_at: 2027-06-22
   statement: 'file name: activemq-artemis-native-2.0.0.jar | https://github.com/wildfly-security/wildfly-sca-scanner/issues/72'
-- id: CVE-2026-54399
-  statement: 'Triaged globally (original pattern: ^pkg:maven/org\.apache\.httpcomponents/httpcore(-nio)?@4\..*$)'
-  expired_at: 2027-07-14
-- id: CVE-2026-54428
-  statement: 'Triaged globally (original pattern: ^pkg:maven/org\.apache\.httpcomponents/httpcore(-nio)?@4\..*$)'
-  expired_at: 2027-07-14
 - id: CVE-2026-41115
   purls:
   - pkg:maven/org.apache.kafka/kafka-clients
